@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-  <!-- Firebase SDK (Vain App + Realtime Database, EI Auth-kutsua) -->
+  <!-- Firebase SDK (Pelkkä App + Realtime Database, ei Auth-virheitä) -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 
@@ -25,78 +25,71 @@
       border-radius: 10px; display: flex; justify-content: space-between; align-items: center;
       font-size: 13px; box-shadow: 0 2px 10px rgba(0,0,0,0.4); backdrop-filter: blur(4px);
     }
-    .status-badge { padding: 4px 9px; border-radius: 6px; font-weight: bold; font-size: 12px; white-space: nowrap; }
+    .status-badge { padding: 3px 8px; border-radius: 6px; font-weight: bold; font-size: 12px; }
     .status-approved { background: #2e7d32; color: #fff; }
     .status-pending { background: #ed6c02; color: #fff; }
     .status-public { background: #0288d1; color: #fff; }
 
-    /* Oikean reunan sää, kompassi ja keskitys */
-    .right-widgets {
+    /* Oikean reunan mittarit (Kompassi, Tuuli, Oma sijainti) */
+    .side-widgets {
       position: absolute; top: 68px; right: 10px; z-index: 1000;
       display: flex; flex-direction: column; gap: 8px; align-items: center;
     }
-    .widget-box {
-      background: rgba(20, 28, 22, 0.92); color: #fff; padding: 7px 10px;
-      border-radius: 10px; text-align: center; font-size: 12px; min-width: 64px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.4); border: 1px solid #3c4f3e;
+    .widget-card {
+      background: rgba(20, 28, 22, 0.92); color: #fff; border: 1px solid #3c4f3e;
+      border-radius: 10px; padding: 6px 8px; text-align: center; width: 64px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4); font-size: 11px;
     }
     .locate-btn {
-      width: 44px; height: 44px; border-radius: 50%; background: rgba(20, 28, 22, 0.92);
-      color: #fff; border: 1px solid #3c4f3e; font-size: 20px; cursor: pointer;
+      width: 46px; height: 46px; border-radius: 50%; background: rgba(20, 28, 22, 0.92);
+      border: 2px solid #81c784; color: #fff; font-size: 20px; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.5);
     }
 
     /* Alavalikko */
     .bottom-controls {
       position: absolute; bottom: 14px; left: 8px; right: 8px; z-index: 1000;
-      display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+      display: flex; flex-wrap: wrap; gap: 5px; justify-content: center;
     }
     .ctrl-btn {
       background: rgba(20, 28, 22, 0.92); color: #fff; border: 1px solid #3c4f3e;
       padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
-      cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.35);
     }
     .ctrl-btn.active { background: #2e7d32; border-color: #66bb6a; }
 
     /* Modaalit */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 2000;
-      display: flex; align-items: center; justify-content: center; padding: 14px;
+      display: flex; align-items: center; justify-content: center; padding: 12px;
     }
     .modal-box {
-      background: #1e2820; color: #f0f4f1; width: 100%; max-width: 440px;
-      max-height: 90vh; overflow-y: auto; border-radius: 14px; padding: 18px;
-      border: 1px solid #3a4d3c; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      background: #1e2820; color: #f0f4f1; width: 100%; max-width: 460px;
+      max-height: 92vh; overflow-y: auto; border-radius: 14px; padding: 18px;
+      border: 1px solid #3a4d3c; box-shadow: 0 10px 30px rgba(0,0,0,0.65);
     }
     .modal-box h2 { margin-bottom: 4px; font-size: 19px; color: #81c784; }
     .modal-box p.sub { font-size: 12px; color: #b0bec5; margin-bottom: 12px; }
-    label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; color: #cfd8dc; }
+    label { display: block; font-size: 12px; font-weight: 600; margin: 10px 0 4px; color: #cfd8dc; }
     input, select {
-      width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #455a47;
-      background: #121813; color: #fff; font-size: 15px;
+      width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #455a47;
+      background: #121813; color: #fff; font-size: 14px;
     }
     .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
     .role-option {
-      padding: 9px; border-radius: 8px; border: 1px solid #455a47; background: #121813;
+      padding: 8px; border-radius: 8px; border: 1px solid #455a47; background: #121813;
       color: #fff; text-align: left; font-size: 12px; cursor: pointer;
     }
     .role-option.selected { border-color: #81c784; background: #263b29; font-weight: bold; }
     .primary-btn {
-      width: 100%; padding: 12px; margin-top: 14px; border: none; border-radius: 8px;
+      width: 100%; padding: 11px; margin-top: 14px; border: none; border-radius: 8px;
       background: #2e7d32; color: #fff; font-size: 15px; font-weight: bold; cursor: pointer;
     }
     .secondary-btn {
-      width: 100%; padding: 10px; margin-top: 8px; border: 1px solid #546e7a;
+      width: 100%; padding: 9px; margin-top: 8px; border: 1px solid #546e7a;
       border-radius: 8px; background: transparent; color: #cfd8dc; font-size: 13px; cursor: pointer;
     }
-    .info-box {
-      margin-top: 14px; padding-top: 12px; border-top: 1px solid #344436;
-      font-size: 12px; color: #cfd8dc; line-height: 1.45;
-    }
-    .info-box h3 { font-size: 13px; color: #81c784; margin-bottom: 6px; }
-    .info-box ul { padding-left: 16px; margin-bottom: 8px; }
-    .info-box li { margin-bottom: 4px; }
 
     /* Karttamerkit */
     .hunter-marker {
@@ -104,56 +97,63 @@
     }
     .dot {
       width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid #fff;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.6);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.65); display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: bold; color: #fff;
     }
-    .dot.other-group { width: 17px; height: 17px; opacity: 0.85; border-color: #cfd8dc; }
+    .dot.other-group { width: 18px; height: 18px; opacity: 0.85; border-color: #cfd8dc; }
     .dot.stale { background: #757575 !important; border-color: #bdbdbd !important; opacity: 0.75; }
     .marker-label {
       background: rgba(0,0,0,0.8); color: #fff; padding: 1px 5px; border-radius: 4px;
       font-size: 11px; font-weight: 700; margin-top: 2px; white-space: nowrap;
     }
 
-    /* Vetäjän lista */
-    .member-row {
-      display: flex; justify-content: space-between; align-items: center;
-      background: #121813; padding: 8px 10px; border-radius: 8px; margin-bottom: 6px;
-      border: 1px solid #2e3b30; font-size: 13px;
+    /* Hallintapaneelin kortit */
+    .admin-card {
+      background: #121813; padding: 10px; border-radius: 8px; margin-bottom: 10px;
+      border: 1px solid #334435; font-size: 12px;
     }
-    .mini-btn { padding: 5px 8px; border-radius: 5px; border: none; font-size: 11px; font-weight: bold; cursor: pointer; margin-left: 4px; }
+    .member-row {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px;
+      background: #121813; padding: 8px 10px; border-radius: 8px; margin-bottom: 6px;
+      border: 1px solid #2e3b30; font-size: 12px;
+    }
+    .mini-btn { padding: 4px 7px; border-radius: 5px; border: none; font-size: 11px; font-weight: bold; cursor: pointer; }
     .btn-ok { background: #2e7d32; color: #fff; }
     .btn-del { background: #c62828; color: #fff; }
     .btn-move { background: #0277bd; color: #fff; }
+    .info-box {
+      margin-top: 14px; padding-top: 10px; border-top: 1px solid #334435;
+      font-size: 11px; color: #b0bec5; line-height: 1.45;
+    }
   </style>
 </head>
 <body>
 
-  <!-- Yläpalkki -->
+  <!-- Yläpalkki (Kello, Sää, GPS, Ryhmä) -->
   <div class="top-bar">
     <div>
-      <div>
-        <strong>Jahtikartta - Seipä-Erä ry</strong>
-        <span id="clockText" style="color:#81c784; font-weight:bold; margin-left:6px;">00:00</span>
-      </div>
-      <div style="font-size:11px; color:#b0bec5; margin-top:2px;">
-        <span id="gpsStatus">GPS: Haetaan...</span> • <span id="tempText">Haetaan säätä...</span>
+      <strong>Jahtikartta - Seipä-Erä ry</strong>
+      <span id="clockDisplay" style="color:#81c784; font-weight:bold; margin-left:6px;">00:00</span>
+      <div style="font-size:11px; color:#cfd8dc; margin-top:2px;">
+        <span id="gpsStatus">GPS: Haetaan...</span> • <span id="weatherTemp">Haetaan säätä...</span>
       </div>
     </div>
     <div id="userGroupBadge" class="status-badge status-public">Muut / Yleinen</div>
   </div>
 
-  <!-- Oikean reunan kompassi, tuuli ja keskitys -->
-  <div class="right-widgets">
-    <div class="widget-box">
-      <div style="font-size:10px; color:#b0bec5;">Pohj.</div>
+  <!-- Oikean reunan mittarit -->
+  <div class="side-widgets">
+    <div class="widget-card">
+      <div style="color:#90a4ae;">Pohj.</div>
       <div style="color:#ef5350; font-weight:bold; font-size:14px;">N</div>
-      <div style="font-size:12px;">⬆</div>
+      <div style="font-size:14px;">⬆</div>
     </div>
-    <div class="widget-box">
-      <div style="font-size:10px; color:#b0bec5;">Tuuli</div>
+    <div class="widget-card">
+      <div style="color:#90a4ae;">Tuuli</div>
       <div id="windArrow" style="font-size:15px; margin:2px 0;">⬇</div>
       <div id="windSpeed" style="font-weight:bold;">-- m/s</div>
     </div>
-    <button class="locate-btn" onclick="centerOnMe()" title="Keskitä omaan sijaintiin">🎯</button>
+    <button class="locate-btn" onclick="centerOnUser()" title="Keskitä omaan sijaintiin">🎯</button>
   </div>
 
   <!-- Kartta -->
@@ -165,23 +165,23 @@
     <button class="ctrl-btn" id="btnOnlyOwn" onclick="toggleOnlyOwnGroup()">👁️ Ryhmät: Kaikki</button>
     <button class="ctrl-btn active" id="btnTracks" onclick="toggleTrackMode()">🟢 Jäljet: Tänään</button>
     <button class="ctrl-btn" id="btnLayer" onclick="cycleMapLayer()">🗺️ Maastokartta</button>
-    <button class="ctrl-btn" id="btnCadastral" onclick="toggleCadastral()">📐 Kiinteistöt: POIS</button>
-    <button class="ctrl-btn" onclick="openLeaderModal()">🛡️ Vetäjä</button>
+    <button class="ctrl-btn" id="btnBorders" onclick="togglePropertyBorders()">📐 Kiinteistöt: POIS</button>
+    <button class="ctrl-btn" onclick="openLeaderModal()">🛡️ Vetäjä / Admin</button>
   </div>
 
   <!-- ALOITUS- JA ASETUSIKKUNA -->
   <div class="modal-overlay" id="setupModal">
     <div class="modal-box">
       <h2>Jahtikartta - Seipä-Erä ry</h2>
-      <p class="sub">Versio 04.12_vers2 + Ryhmäjako</p>
+      <p class="sub">Versio 04.12_vers2+ • Suunnittelija: Kaj Niemitalo</p>
 
       <label>Nimikirjaimet (esim. KN)</label>
-      <input type="text" id="inputInitials" maxlength="5" placeholder="esim. KN" style="text-transform:uppercase;" />
+      <input type="text" id="inputInitials" maxlength="4" placeholder="esim. KN" style="text-transform:uppercase;" />
 
       <label>Valitse rooli</label>
       <div class="role-grid" id="roleGrid">
         <button type="button" class="role-option selected" data-role="hunter">🔵 Kulkeva metsästäjä</button>
-        <button type="button" class="role-option" data-role="stand">🔴 Passimetsästäjä</button>
+        <button type="button" class="role-option" data-role="stand">🔴 Passimetsästäjä tornissa</button>
         <button type="button" class="role-option" data-role="bird">🟤 Lintumetsällä</button>
         <button type="button" class="role-option" data-role="berry">🟢 Sienestäjä / marjastaja</button>
         <button type="button" class="role-option" data-role="dog" style="grid-column: span 2;">🟠 Koirapuhelin (perii ryhmän)</button>
@@ -190,84 +190,99 @@
       <label>Metsästysryhmä</label>
       <select id="selectGroup" onchange="onGroupSelectChange()">
         <option value="muut">Muut / Yleinen (Avoin kaikille + reitit)</option>
-        <option value="jani">Janin ryhmä (Vaatii hyväksynnän)</option>
-        <option value="pauli">Paulin ryhmä (Vaatii hyväksynnän)</option>
-        <option value="pasi">Pasin ryhmä (Vaatii hyväksynnän)</option>
+        <option value="jani">Janin ryhmä (Jani Tammela)</option>
+        <option value="pauli">Paulin ryhmä (Pauli Koivuperä)</option>
+        <option value="pasi">Pasin ryhmä (Pasi Aikio)</option>
       </select>
 
-      <div id="guestCodeBox" style="display:none;">
-        <label>1 pv Vieraskoodi (valinnainen, jos vetäjä antoi)</label>
-        <input type="text" id="inputGuestCode" placeholder="Syötä päiväkoodi tai jätä tyhjäksi" style="text-transform:uppercase;" />
+      <div id="groupPasswordBox" style="display:none;">
+        <label>Ryhmän salasana tai 24h vieraskoodi (valinnainen)</label>
+        <input type="text" id="inputGroupPassword" placeholder="Syötä koodi tai jätä tyhjäksi (odottaa hyväksyntää)" />
+        <div style="font-size:11px; color:#90a4ae; margin-top:3px;">
+          Jos vetäjä ei ole paikalla kuittaamassa, pääset heti sisään ryhmän salasanalla.
+        </div>
       </div>
 
       <button class="primary-btn" onclick="saveAndStart()">TALLENNA JA ALOITA</button>
-      <button class="secondary-btn" onclick="openLeaderModal()">🛡️ Ryhmänvetäjän hallinta (Jani / Pauli / Pasi)</button>
+      <button class="secondary-btn" onclick="openLeaderModal()">🛡️ Vetäjän / Valvojan / Ylläpitäjän hallinta</button>
 
       <div class="info-box">
-        <h3>Tietoja ohjelmasta & käyttöohje</h3>
-        <ul>
-          <li><strong>Reaaliaikainen seuranta:</strong> Näyttää seurueen metsästäjät, passit ja koirat kartalla sekä piirtää kuljetun jäljen viiveettä.</li>
-          <li><strong>Ryhmäjako:</strong> Janin, Paulin ja Pasin ryhmien reitit näkyvät vain omalle ryhmälle; muille näkyy piste ja nimikirjaimet. Muut-ryhmän reitit näkyvät kaikille.</li>
-          <li><strong>Karttatasot:</strong> Valitse alavalikosta Maastokartta, Karttaviivat tai Ilmakuva sekä kiinteistörajat.</li>
-        </ul>
-        <p style="color:#90a4ae; font-size:11px;">
-          🔒 <strong>Paikkatietosääntö:</strong> Tarkkaa paikkatietoa käytetään <strong>vain ohjelmaa käytettäessä</strong>. GPS-seuranta katkeaa automaattisesti heti, kun suljet sovelluksen tai siirrät sen taustalle.<br/>
-          Ohjelman suunnittelija: Kaj Niemitalo
-        </p>
+        <strong>Tietoja ohjelmasta &amp; käyttöohje</strong><br/>
+        • <strong>Reaaliaikainen seuranta:</strong> Näyttää seurueen metsästäjät, passit ja koirat kartalla sekä piirtää kuljetun jäljen viiveettä.<br/>
+        • <strong>Ryhmäjako:</strong> Oman ryhmän kuljetut reitit näkyvät vain ryhmän jäsenille. Muiden ryhmien jäsenet näkyvät pisteenä ja nimikirjaimina. "Muut / Yleinen" -ryhmän reitit näkyvät kaikille.<br/>
+        • <strong>Karttatasot:</strong> Valitse alavalikosta Maastokartta, Karttaviivat (taustakartta) tai Ilmakuva sekä kiinteistörajat.<br/>
+        🔒 <strong>Paikkatietosääntö:</strong> Tarkkaa paikkatietoa käytetään <strong>vain ohjelmaa käytettäessä</strong>. GPS-seuranta katkeaa automaattisesti heti, kun suljet sovelluksen tai siirrät sen taustalle.
       </div>
     </div>
   </div>
 
-  <!-- VETÄJÄN HALLINTAPANEELI -->
+  <!-- VETÄJÄN / VALVOJAN / YLLÄPITÄJÄN HALLINTAPANEELI -->
   <div class="modal-overlay" id="leaderModal" style="display:none;">
     <div class="modal-box">
-      <h2>🛡️ Ryhmänvetäjän hallinta</h2>
-      <p class="sub">Hyväksy jäseniä, siirrä ryhmien välillä tai luo 24h vieraskoodi.</p>
+      <h2>🛡️ Hallintapaneeli</h2>
+      <p class="sub" id="adminRoleSubtitle">Kirjaudu vetäjän, metsästyksen valvojan tai ylläpitäjän tunnuksilla.</p>
 
       <div id="leaderLoginSection">
-        <label>Valitse vetäjän ryhmä</label>
-        <select id="leaderGroupSelect">
-          <option value="jani">Janin ryhmä</option>
-          <option value="pauli">Paulin ryhmä</option>
-          <option value="pasi">Pasin ryhmä</option>
+        <label>Valitse käyttäjä / rooli</label>
+        <select id="leaderRoleSelect">
+          <option value="jani">Janin ryhmä — Jani Tammela</option>
+          <option value="pauli">Paulin ryhmä — Pauli Koivuperä</option>
+          <option value="pasi">Pasin ryhmä — Pasi Aikio</option>
+          <option value="supervisor">Metsästyksen valvoja — Markku Ihalainen (Kaikki ryhmät)</option>
+          <option value="admin_kaj">Ylläpitäjä — Kaj Niemitalo (Täydet oikeudet)</option>
+          <option value="admin_risto">Pääkäyttäjä — Risto Niemitalo (Täydet oikeudet)</option>
         </select>
-        <label>Vetäjän PIN-koodi</label>
-        <input type="password" id="leaderPinInput" placeholder="Syötä PIN (oletus: 1111 / 2222 / 3333)" />
+        <label>Salasana / 4-numeroinen PIN-koodi</label>
+        <input type="password" id="leaderPinInput" placeholder="Syötä PIN-koodi tai salasana" />
         <button class="primary-btn" onclick="verifyLeaderPin()">KIRJAUDU HALLINTAAN</button>
         <button class="secondary-btn" onclick="closeLeaderModal()">Peruuta</button>
       </div>
 
       <div id="leaderPanelSection" style="display:none;">
-        <div style="background:#121813; padding:10px; border-radius:8px; margin-bottom:12px; border:1px solid #3a4d3c;">
-          <div style="font-size:13px; font-weight:bold; color:#81c784;">🎟️ 24h Vieraslupakoodi: <span id="activeGuestCodeDisplay">-</span></div>
-          <div style="font-size:11px; color:#b0bec5; margin-bottom:6px;" id="guestCodeExpiryDisplay">Ei aktiivista koodia</div>
-          <button class="mini-btn btn-move" onclick="generateGuestCode()">Luo uusi 24h vieraskoodi</button>
+        <!-- Ryhmän asetukset (salasana + 24h vieraskoodi) -->
+        <div id="groupSettingsContainer"></div>
+
+        <!-- Lisää / esi-hyväksy jäsen ryhmään -->
+        <div class="admin-card">
+          <strong style="color:#81c784;">➕ Lisää jäsen ryhmään (nimikirjaimilla)</strong>
+          <div style="font-size:11px; color:#b0bec5; margin-bottom:6px;">
+            Lisää jäsen etukäteen listalle, jolloin hän pääsee suoraan ryhmään ilman odottelua.
+          </div>
+          <div style="display:flex; gap:6px; margin-bottom:6px;">
+            <input type="text" id="preApproveInitials" maxlength="4" placeholder="Nimikirjaimet (esim. MV)" style="text-transform:uppercase; flex:1;" />
+            <select id="preApproveTargetGroup" style="flex:1.5;">
+              <option value="jani">Janin ryhmä</option>
+              <option value="pauli">Paulin ryhmä</option>
+              <option value="pasi">Pasin ryhmä</option>
+            </select>
+          </div>
+          <button class="mini-btn btn-ok" style="width:100%; padding:7px;" onclick="preApproveMember()">Lisää ryhmään</button>
         </div>
 
-        <label>Hyväksyntää odottavat & Omat jäsenet</label>
+        <label>Aktiiviset käyttäjät ja hyväksynnät</label>
         <div id="leaderMemberList">Ladataan...</div>
 
-        <button class="secondary-btn" onclick="closeLeaderModal()">Sulje hallinta</button>
+        <button class="secondary-btn" onclick="logoutAdmin()">Kirjaudu ulos hallinnasta</button>
+        <button class="secondary-btn" onclick="closeLeaderModal()">Sulje ikkuna</button>
       </div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. FIREBASE REALTIME DATABASE -YHTEYS (Ei vaadi Auth-kirjautumista)
+    // 1. FIREBASE YHTEYS (Suora yhteys ilman Auth-virheitä)
     // =========================================================================
     const firebaseConfig = {
       databaseURL: "https://jahtikartta-seip-default-rtdb.europe-west1.firebasedatabase.app"
     };
-
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    // Pysyvä laitekohtainen tunnus (ei tarvita Firebase Authia)
-    let currentUid = localStorage.getItem("seipa_device_uid");
-    if (!currentUid) {
-      currentUid = "dev_" + Date.now() + "_" + Math.random().toString(36).substring(2, 9);
-      localStorage.setItem("seipa_device_uid", currentUid);
+    // Laitteen pysyvä tunniste
+    let deviceUid = localStorage.getItem("seipa_device_uid");
+    if (!deviceUid) {
+      deviceUid = "u_" + Date.now() + "_" + Math.random().toString(36).substring(2, 8);
+      localStorage.setItem("seipa_device_uid", deviceUid);
     }
 
     let userProfile = JSON.parse(localStorage.getItem("seipa_profile") || "null") || {
@@ -281,9 +296,12 @@
     let onlyOwnGroup = false;
     let trackMode = "today"; // today, 30d, hidden
     let currentLayerIdx = 0;
-    let cadastralOn = false;
-    let activeLeaderGroup = null;
-    let myLatLng = null;
+    let showBorders = false;
+    let currentUserCoords = null;
+
+    // Hallintapaneelin kirjautumistila
+    let loggedInAdminRole = null; // 'jani', 'pauli', 'pasi', 'supervisor', 'admin_kaj', 'admin_risto'
+    let loggedInAdminName = "";
 
     const ROLE_COLORS = {
       hunter: "#1976d2",
@@ -302,27 +320,28 @@
     };
 
     // =========================================================================
-    // 2. KARTAN ALUSTUS (Kapsin avoin MML-palvelin + Kiinteistörajat)
+    // 2. KARTAT JA KIINTEISTÖRAJAT (Maanmittauslaitoksen avoin rajapinta)
     // =========================================================================
+    const MML_KEY = "7cd2ddae-9f2e-481c-99b0-404e7bc7d1b2";
     const map = L.map("map", { zoomControl: false }).setView([67.415, 26.589], 12);
 
     const layers = [
       {
         name: "🗺️ Maastokartta",
-        layer: L.tileLayer("https://tiles.kartat.kapsi.fi/peruskartta/{z}/{x}/{y}.jpg", { maxZoom: 18, attribution: "© MML" })
+        layer: L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/maastokartta/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, { maxZoom: 18, attribution: "© MML" })
       },
       {
         name: "🏔️ Karttaviivat",
-        layer: L.tileLayer("https://tiles.kartat.kapsi.fi/taustakartta/{z}/{x}/{y}.jpg", { maxZoom: 18, attribution: "© MML" })
+        layer: L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/taustakartta/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, { maxZoom: 18, attribution: "© MML" })
       },
       {
         name: "🛰️ Ilmakuva",
-        layer: L.tileLayer("https://tiles.kartat.kapsi.fi/ortokuva/{z}/{x}/{y}.jpg", { maxZoom: 18, attribution: "© MML" })
+        layer: L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/ortokuva/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, { maxZoom: 18, attribution: "© MML" })
       }
     ];
     layers[0].layer.addTo(map);
 
-    const cadastralLayer = L.tileLayer("https://tiles.kartat.kapsi.fi/kiinteistorajat/{z}/{x}/{y}.png", {
+    const propertyBordersLayer = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/kiinteistojaotus/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
       maxZoom: 18, opacity: 0.75
     });
 
@@ -330,55 +349,70 @@
     const tracksLayer = L.layerGroup().addTo(map);
 
     // =========================================================================
-    // 3. KELLO & SÄÄ (Sodankylä / oma sijainti)
+    // 3. KELLO JA SÄÄTIEDOT (Sodankylä / käyttäjän sijainti)
     // =========================================================================
     function updateClock() {
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, "0");
       const mm = String(now.getMinutes()).padStart(2, "0");
-      document.getElementById("clockText").textContent = `${hh}:${mm}`;
+      document.getElementById("clockDisplay").textContent = `${hh}:${mm}`;
     }
-    setInterval(updateClock, 5000);
+    setInterval(updateClock, 10000);
     updateClock();
 
-    async function fetchWeather(lat = 67.415, lng = 26.589) {
-      try {
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current_weather=true&windspeed_unit=ms`);
-        const data = await res.json();
-        if (data && data.current_weather) {
-          const temp = Math.round(data.current_weather.temperature);
-          const wind = data.current_weather.windspeed.toFixed(1);
-          const deg = data.current_weather.winddirection;
-          document.getElementById("tempText").textContent = `Lämpö: ${temp}°C`;
-          document.getElementById("windSpeed").textContent = `${wind} m/s`;
-          const arrow = document.getElementById("windArrow");
-          arrow.style.transform = `rotate(${deg}deg)`;
-        }
-      } catch (e) {}
+    function fetchWeather(lat, lng) {
+      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current_weather=true&windspeed_unit=ms`)
+        .then(r => r.json())
+        .then(data => {
+          if (data && data.current_weather) {
+            const temp = Math.round(data.current_weather.temperature);
+            const wind = data.current_weather.windspeed.toFixed(1);
+            const deg = data.current_weather.winddirection;
+            document.getElementById("weatherTemp").textContent = `Lämpö: ${temp}°C`;
+            document.getElementById("windSpeed").textContent = `${wind} m/s`;
+            document.getElementById("windArrow").style.transform = `rotate(${deg + 180}deg)`;
+          }
+        })
+        .catch(() => {});
     }
-    fetchWeather();
+    fetchWeather(67.415, 26.589);
 
     // =========================================================================
-    // 4. TIETOKANTA-ALUSTUS
+    // 4. TIETOKANTA-ALUSTUS (PIN-koodit ja ryhmäsalasanat)
     // =========================================================================
-    function initDefaultLeaderPins() {
-      db.ref("groups").once("value", (snap) => {
+    let groupsConfigCache = {};
+
+    function initGroupsConfig() {
+      db.ref("groups").on("value", (snap) => {
         if (!snap.exists()) {
-          db.ref("groups").set({
-            jani: { leaderPin: "1111", guestCode: "", guestCodeExpires: 0 },
-            pauli: { leaderPin: "2222", guestCode: "", guestCodeExpires: 0 },
-            pasi: { leaderPin: "3333", guestCode: "", guestCodeExpires: 0 }
-          });
+          const defaults = {
+            jani: { leaderName: "Jani Tammela", leaderPin: "4821", groupPassword: "JANI26", guestCode: "", guestCodeExpires: 0 },
+            pauli: { leaderName: "Pauli Koivuperä", leaderPin: "7394", groupPassword: "PAULI26", guestCode: "", guestCodeExpires: 0 },
+            pasi: { leaderName: "Pasi Aikio", leaderPin: "6158", groupPassword: "PASI26", guestCode: "", guestCodeExpires: 0 },
+            supervisor: { leaderName: "Markku Ihalainen", leaderPin: "9042" }
+          };
+          db.ref("groups").set(defaults);
+          groupsConfigCache = defaults;
+        } else {
+          groupsConfigCache = snap.val();
+          // Varmistetaan että myös valvoja ja ryhmäsalasanat löytyvät vanhemmasta kannasta
+          const updates = {};
+          if (!groupsConfigCache.jani?.groupPassword) updates["jani/groupPassword"] = "JANI26";
+          if (!groupsConfigCache.pauli?.groupPassword) updates["pauli/groupPassword"] = "PAULI26";
+          if (!groupsConfigCache.pasi?.groupPassword) updates["pasi/groupPassword"] = "PASI26";
+          if (!groupsConfigCache.supervisor) updates["supervisor"] = { leaderName: "Markku Ihalainen", leaderPin: "9042" };
+          if (Object.keys(updates).length > 0) db.ref("groups").update(updates);
         }
+        if (loggedInAdminRole) renderGroupSettingsUI();
       });
     }
 
     function syncProfileFromDb() {
-      db.ref("hunters/" + currentUid).on("value", (snap) => {
+      db.ref("hunters/" + deviceUid).on("value", (snap) => {
         const data = snap.val();
         if (data) {
           if (data.guestExpires && data.guestExpires > 0 && Date.now() > data.guestExpires) {
-            db.ref("hunters/" + currentUid).update({
+            db.ref("hunters/" + deviceUid).update({
               group: "muut",
               status: "approved",
               guestExpires: 0
@@ -395,11 +429,6 @@
       });
     }
 
-    initDefaultLeaderPins();
-    syncProfileFromDb();
-    startListeners();
-    startGpsTracking();
-
     // =========================================================================
     // 5. KÄYTTÖLIITTYMÄN TOIMINNOT
     // =========================================================================
@@ -413,7 +442,7 @@
 
     function onGroupSelectChange() {
       const grp = document.getElementById("selectGroup").value;
-      document.getElementById("guestCodeBox").style.display = (grp === "muut") ? "none" : "block";
+      document.getElementById("groupPasswordBox").style.display = (grp === "muut") ? "none" : "block";
     }
 
     function openSetupModal() {
@@ -433,25 +462,43 @@
         return;
       }
       const chosenGroup = document.getElementById("selectGroup").value;
-      const guestCode = document.getElementById("inputGuestCode").value.trim().toUpperCase();
+      const enteredPass = document.getElementById("inputGroupPassword").value.trim().toUpperCase();
 
       let newStatus = (chosenGroup === "muut") ? "approved" : "pending";
       let guestExpires = 0;
 
+      // 1. Jos käyttäjällä on jo hyväksyntä tähän ryhmään, säilytetään se
       if (userProfile.group === chosenGroup && userProfile.status === "approved") {
         newStatus = "approved";
         guestExpires = userProfile.guestExpires || 0;
       }
 
-      if (chosenGroup !== "muut" && guestCode) {
+      // 2. Tarkistetaan onko vetäjä tai valvoja lisännyt nimikirjaimet etukäteen listalle
+      if (chosenGroup !== "muut" && newStatus === "pending") {
+        const preSnap = await db.ref(`preApproved/${chosenGroup}/${initials}`).once("value");
+        if (preSnap.exists()) {
+          newStatus = "approved";
+          alert(`Tervetuloa! Sinut on jo lisätty etukäteen ryhmään (${GROUP_NAMES[chosenGroup]}).`);
+        }
+      }
+
+      // 3. Tarkistetaan ryhmän oma salasana tai 24h vieraskoodi
+      if (chosenGroup !== "muut" && enteredPass) {
         const gSnap = await db.ref("groups/" + chosenGroup).once("value");
-        const gData = gSnap.val();
-        if (gData && gData.guestCode === guestCode && Date.now() < gData.guestCodeExpires) {
+        const gData = gSnap.val() || {};
+        const groupPwd = (gData.groupPassword || "").toUpperCase();
+        const guestCode = (gData.guestCode || "").toUpperCase();
+
+        if (groupPwd && enteredPass === groupPwd) {
+          newStatus = "approved";
+          guestExpires = 0;
+          alert("Ryhmän salasana oikein! Pääsy hyväksytty.");
+        } else if (guestCode && enteredPass === guestCode && Date.now() < (gData.guestCodeExpires || 0)) {
           newStatus = "approved";
           guestExpires = gData.guestCodeExpires;
-          alert("Vieraslupa hyväksytty! Pääsy voimassa 24h.");
+          alert("24h vieraskoodi hyväksytty!");
         } else {
-          alert("Vieraskoodi on virheellinen tai vanhentunut. Lähetetään normaali liittymispyyntö vetäjälle.");
+          alert("Syötetty koodi oli virheellinen tai vanhentunut. Lähetetään liittymispyyntö vetäjälle.");
         }
       }
 
@@ -463,7 +510,7 @@
       localStorage.setItem("seipa_profile", JSON.stringify(userProfile));
       document.getElementById("setupModal").style.display = "none";
 
-      await db.ref("hunters/" + currentUid).update({
+      await db.ref("hunters/" + deviceUid).update({
         initials: userProfile.initials,
         role: userProfile.role,
         group: userProfile.group,
@@ -491,14 +538,6 @@
       }
     }
 
-    function centerOnMe() {
-      if (myLatLng) {
-        map.setView(myLatLng, 15);
-      } else {
-        alert("Omaa GPS-sijaintia ei ole vielä saatu.");
-      }
-    }
-
     function toggleOnlyOwnGroup() {
       onlyOwnGroup = !onlyOwnGroup;
       const btn = document.getElementById("btnOnlyOwn");
@@ -522,17 +561,25 @@
       document.getElementById("btnLayer").textContent = layers[currentLayerIdx].name;
     }
 
-    function toggleCadastral() {
-      cadastralOn = !cadastralOn;
-      const btn = document.getElementById("btnCadastral");
-      if (cadastralOn) {
-        cadastralLayer.addTo(map);
+    function togglePropertyBorders() {
+      showBorders = !showBorders;
+      const btn = document.getElementById("btnBorders");
+      if (showBorders) {
+        propertyBordersLayer.addTo(map);
         btn.textContent = "📐 Kiinteistöt: PÄÄLLÄ";
         btn.classList.add("active");
       } else {
-        map.removeLayer(cadastralLayer);
+        map.removeLayer(propertyBordersLayer);
         btn.textContent = "📐 Kiinteistöt: POIS";
         btn.classList.remove("active");
+      }
+    }
+
+    function centerOnUser() {
+      if (currentUserCoords) {
+        map.setView(currentUserCoords, 15);
+      } else {
+        alert("GPS-sijaintia haetaan vielä...");
       }
     }
 
@@ -552,8 +599,8 @@
         (pos) => {
           const lat = pos.coords.latitude;
           const lng = pos.coords.longitude;
-          myLatLng = [lat, lng];
           const acc = Math.round(pos.coords.accuracy);
+          currentUserCoords = [lat, lng];
           document.getElementById("gpsStatus").textContent = `GPS: ±${acc}m`;
 
           if (firstFix) {
@@ -564,7 +611,7 @@
 
           if (!userProfile.initials) return;
 
-          db.ref("hunters/" + currentUid).update({
+          db.ref("hunters/" + deviceUid).update({
             initials: userProfile.initials,
             role: userProfile.role,
             group: userProfile.group,
@@ -580,7 +627,7 @@
               ? userProfile.group
               : "muut";
 
-            db.ref(`tracks/${targetTrackGroup}/${currentUid}`).push({
+            db.ref(`tracks/${targetTrackGroup}/${deviceUid}`).push({
               lat: lat,
               lng: lng,
               ts: Date.now(),
@@ -589,7 +636,7 @@
             });
           }
         },
-        (err) => {
+        () => {
           document.getElementById("gpsStatus").textContent = "GPS: Odottaa lupaa";
         },
         { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
@@ -597,7 +644,7 @@
     }
 
     // =========================================================================
-    // 7. KARTAN PIIRTO (Pisteet + Oman ryhmän & Muut-ryhmän reitit)
+    // 7. KARTAN PIIRTO (Pisteet, katvealuevaroitin, reitit)
     // =========================================================================
     let allHuntersCache = {};
 
@@ -605,7 +652,7 @@
       db.ref("hunters").on("value", (snap) => {
         allHuntersCache = snap.val() || {};
         renderMarkers();
-        if (activeLeaderGroup) renderLeaderMemberList();
+        if (loggedInAdminRole) renderLeaderMemberList();
       });
       reloadTracks();
     }
@@ -620,7 +667,7 @@
         const isSameGroup = (h.group === userProfile.group) &&
                             (userProfile.group === "muut" || (h.status === "approved" && userProfile.status === "approved"));
 
-        if (onlyOwnGroup && !isSameGroup && uid !== currentUid) return;
+        if (onlyOwnGroup && !isSameGroup && uid !== deviceUid) return;
 
         const minsAgo = Math.floor((now - (h.lastUpdated || 0)) / 60000);
         const isStale = minsAgo >= 10;
@@ -638,7 +685,7 @@
           html: `<div class="${dotClass}" style="background:${color};"></div>
                  <div class="marker-label">${labelText}</div>`,
           iconSize: [40, 40],
-          iconAnchor: [20, 11]
+          iconAnchor: [20, 20]
         });
 
         L.marker([h.lat, h.lng], { icon: icon }).addTo(markersLayer);
@@ -697,13 +744,26 @@
     }
 
     // =========================================================================
-    // 8. RYHMÄNVETÄJÄN HALLINTAPANEELI
+    // 8. VETÄJIEN, METSÄSTYKSEN VALVOJAN JA YLLÄPITÄJIEN HALLINTA
     // =========================================================================
+    const SUPER_ADMINS = {
+      admin_kaj: { name: "Kaj Niemitalo (Ylläpitäjä)", pass: "C34" },
+      admin_risto: { name: "Risto Niemitalo (Pääkäyttäjä)", pass: "Seipäjärventie1633" }
+    };
+
+    function hasFullAccess() {
+      return loggedInAdminRole === "admin_kaj" ||
+             loggedInAdminRole === "admin_risto" ||
+             loggedInAdminRole === "supervisor";
+    }
+
     function openLeaderModal() {
       document.getElementById("leaderModal").style.display = "flex";
-      if (!activeLeaderGroup) {
+      if (!loggedInAdminRole) {
         document.getElementById("leaderLoginSection").style.display = "block";
         document.getElementById("leaderPanelSection").style.display = "none";
+      } else {
+        showAdminWorkspace();
       }
     }
 
@@ -711,46 +771,148 @@
       document.getElementById("leaderModal").style.display = "none";
     }
 
-    async function verifyLeaderPin() {
-      const grp = document.getElementById("leaderGroupSelect").value;
-      const pin = document.getElementById("leaderPinInput").value.trim();
+    function logoutAdmin() {
+      loggedInAdminRole = null;
+      loggedInAdminName = "";
+      document.getElementById("leaderPinInput").value = "";
+      document.getElementById("adminRoleSubtitle").textContent = "Kirjaudu vetäjän, metsästyksen valvojan tai ylläpitäjän tunnuksilla.";
+      document.getElementById("leaderLoginSection").style.display = "block";
+      document.getElementById("leaderPanelSection").style.display = "none";
+    }
 
-      const snap = await db.ref("groups/" + grp).once("value");
+    async function verifyLeaderPin() {
+      const selectedRole = document.getElementById("leaderRoleSelect").value;
+      const enteredPin = document.getElementById("leaderPinInput").value.trim();
+
+      // 1. Pääkäyttäjät Kaj & Risto
+      if (SUPER_ADMINS[selectedRole]) {
+        if (enteredPin === SUPER_ADMINS[selectedRole].pass) {
+          loggedInAdminRole = selectedRole;
+          loggedInAdminName = SUPER_ADMINS[selectedRole].name;
+          showAdminWorkspace();
+          return;
+        } else {
+          alert("Väärä salasana!");
+          return;
+        }
+      }
+
+      // 2. Metsästyksen valvoja (Markku Ihalainen) ja ryhmänvetäjät (Jani, Pauli, Pasi)
+      const snap = await db.ref("groups/" + selectedRole).once("value");
       const gData = snap.val();
 
-      if (gData && gData.leaderPin === pin) {
-        activeLeaderGroup = grp;
-        document.getElementById("leaderLoginSection").style.display = "none";
-        document.getElementById("leaderPanelSection").style.display = "block";
-        refreshGuestCodeUI();
-        renderLeaderMemberList();
+      if (gData && gData.leaderPin === enteredPin) {
+        loggedInAdminRole = selectedRole;
+        if (selectedRole === "supervisor") {
+          loggedInAdminName = "Markku Ihalainen (Metsästyksen valvoja)";
+        } else {
+          loggedInAdminName = `${gData.leaderName || GROUP_NAMES[selectedRole]} (${GROUP_NAMES[selectedRole]})`;
+        }
+        showAdminWorkspace();
       } else {
         alert("Väärä PIN-koodi!");
       }
     }
 
-    function refreshGuestCodeUI() {
-      if (!activeLeaderGroup) return;
-      db.ref("groups/" + activeLeaderGroup).once("value", (snap) => {
-        const d = snap.val() || {};
-        const valid = d.guestCode && d.guestCodeExpires > Date.now();
-        document.getElementById("activeGuestCodeDisplay").textContent = valid ? d.guestCode : "-";
-        document.getElementById("guestCodeExpiryDisplay").textContent = valid
-          ? "Voimassa: " + new Date(d.guestCodeExpires).toLocaleString("fi-FI")
-          : "Ei voimassa olevaa vieraskoodia";
+    function showAdminWorkspace() {
+      document.getElementById("leaderLoginSection").style.display = "none";
+      document.getElementById("leaderPanelSection").style.display = "block";
+      document.getElementById("adminRoleSubtitle").textContent = "Kirjautunut: " + loggedInAdminName;
+
+      // Rajataan ryhmävalikko jos kyseessä on yksittäisen ryhmän vetäjä
+      const targetSelect = document.getElementById("preApproveTargetGroup");
+      if (hasFullAccess()) {
+        targetSelect.disabled = false;
+      } else {
+        targetSelect.value = loggedInAdminRole;
+        targetSelect.disabled = true;
+      }
+
+      renderGroupSettingsUI();
+      renderLeaderMemberList();
+    }
+
+    function renderGroupSettingsUI() {
+      const container = document.getElementById("groupSettingsContainer");
+      const groupsToShow = hasFullAccess() ? ["jani", "pauli", "pasi"] : [loggedInAdminRole];
+
+      let html = "";
+      groupsToShow.forEach((grp) => {
+        const d = groupsConfigCache[grp] || {};
+        const validGuest = d.guestCode && d.guestCodeExpires > Date.now();
+        const guestText = validGuest
+          ? `${d.guestCode} (voimassa ${new Date(d.guestCodeExpires).toLocaleTimeString("fi-FI", {hour:"2-digit", minute:"2-digit"})})`
+          : "Ei aktiivista";
+
+        html += `
+          <div class="admin-card">
+            <div style="font-weight:bold; color:#81c784; margin-bottom:4px;">⚙️ ${GROUP_NAMES[grp]} (${d.leaderName || ""})</div>
+            <div style="display:flex; gap:5px; align-items:center; margin-bottom:6px;">
+              <span style="font-size:11px; min-width:95px;">Ryhmäsalasana:</span>
+              <input type="text" id="pwdInput_${grp}" value="${d.groupPassword || ""}" style="padding:5px; font-size:12px; text-transform:uppercase;" />
+              <button class="mini-btn btn-ok" onclick="saveGroupPassword('${grp}')">Tallenna</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:11px;">24h vieraskoodi: <strong>${guestText}</strong></span>
+              <button class="mini-btn btn-move" onclick="generateGuestCode('${grp}')">Luo 24h koodi</button>
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    function saveGroupPassword(grp) {
+      const newPwd = document.getElementById(`pwdInput_${grp}`).value.trim().toUpperCase();
+      if (!newPwd) {
+        alert("Salasana ei voi olla tyhjä.");
+        return;
+      }
+      db.ref(`groups/${grp}/groupPassword`).set(newPwd).then(() => {
+        alert(`${GROUP_NAMES[grp]} salasana päivitetty: ${newPwd}`);
       });
     }
 
-    function generateGuestCode() {
-      if (!activeLeaderGroup) return;
+    function generateGuestCode(grp) {
       const rand = Math.floor(100 + Math.random() * 900);
-      const code = activeLeaderGroup.toUpperCase().slice(0, 3) + rand;
+      const code = grp.toUpperCase().slice(0, 3) + rand;
       const expires = Date.now() + (24 * 60 * 60 * 1000);
 
-      db.ref("groups/" + activeLeaderGroup).update({
+      db.ref("groups/" + grp).update({
         guestCode: code,
         guestCodeExpires: expires
-      }).then(() => refreshGuestCodeUI());
+      });
+    }
+
+    async function preApproveMember() {
+      const initials = document.getElementById("preApproveInitials").value.trim().toUpperCase();
+      const targetGroup = hasFullAccess()
+        ? document.getElementById("preApproveTargetGroup").value
+        : loggedInAdminRole;
+
+      if (!initials) {
+        alert("Syötä lisättävän jäsenen nimikirjaimet!");
+        return;
+      }
+
+      // Tallennetaan ennakkohyväksyntä
+      await db.ref(`preApproved/${targetGroup}/${initials}`).set({
+        addedBy: loggedInAdminName,
+        ts: Date.now()
+      });
+
+      // Jos kyseisillä nimikirjaimilla on jo aktiivinen laite, hyväksytään se heti
+      Object.entries(allHuntersCache).forEach(([uid, h]) => {
+        if ((h.initials || "").toUpperCase() === initials) {
+          db.ref("hunters/" + uid).update({
+            group: targetGroup,
+            status: "approved"
+          });
+        }
+      });
+
+      document.getElementById("preApproveInitials").value = "";
+      alert(`Jäsen ${initials} lisätty ryhmään ${GROUP_NAMES[targetGroup]}!`);
     }
 
     function renderLeaderMemberList() {
@@ -759,38 +921,57 @@
 
       const entries = Object.entries(allHuntersCache);
       if (entries.length === 0) {
-        container.innerHTML = "<p style='font-size:12px;'>Ei aktiivisia käyttäjiä.</p>";
+        container.innerHTML = "<p style='font-size:12px;'>Ei aktiivisia käyttäjiä kartalla.</p>";
         return;
       }
 
-      entries.sort((a, b) => (a[1].group === activeLeaderGroup ? -1 : 1));
+      entries.sort((a, b) => {
+        if (!hasFullAccess()) {
+          return (a[1].group === loggedInAdminRole ? -1 : 1);
+        }
+        return (a[1].status === "pending" ? -1 : 1);
+      });
 
       entries.forEach(([uid, h]) => {
-        const isMine = h.group === activeLeaderGroup;
-        const isPending = isMine && h.status === "pending";
+        const gName = GROUP_NAMES[h.group] || "Muut";
+        const isPending = h.status === "pending";
 
         const row = document.createElement("div");
         row.className = "member-row";
 
-        let statusText = GROUP_NAMES[h.group] || "Muut";
-        if (isPending) statusText = "⏳ ODOTTAA HYVÄKSYNTÄÄ";
-        else if (isMine) statusText = "✅ Jäsen";
+        let statusText = gName;
+        if (isPending) statusText = `⏳ ODOTTAA (${gName})`;
+        else if (h.group !== "muut") statusText = `✅ ${gName}`;
 
         let buttonsHtml = "";
-        if (isPending) {
-          buttonsHtml += `<button class="mini-btn btn-ok" onclick="leaderApprove('${uid}')">Hyväksy</button>`;
-        }
-        if (isMine) {
-          buttonsHtml += `<button class="mini-btn btn-del" onclick="leaderKick('${uid}')">Poista</button>`;
+
+        if (hasFullAccess()) {
+          if (isPending) {
+            buttonsHtml += `<button class="mini-btn btn-ok" onclick="leaderApprove('${uid}')">Hyväksy</button>`;
+          }
+          if (h.group !== "jani") buttonsHtml += `<button class="mini-btn btn-move" onclick="adminAssignGroup('${uid}', 'jani')">-> Jani</button>`;
+          if (h.group !== "pauli") buttonsHtml += `<button class="mini-btn btn-move" onclick="adminAssignGroup('${uid}', 'pauli')">-> Pauli</button>`;
+          if (h.group !== "pasi") buttonsHtml += `<button class="mini-btn btn-move" onclick="adminAssignGroup('${uid}', 'pasi')">-> Pasi</button>`;
+          if (h.group !== "muut") buttonsHtml += `<button class="mini-btn btn-del" onclick="leaderKick('${uid}')">Poista</button>`;
         } else {
-          buttonsHtml += `<button class="mini-btn btn-move" onclick="leaderPullIn('${uid}')">Siirrä ryhmääni</button>`;
+          // Yksittäinen ryhmänvetäjä (Jani, Pauli tai Pasi)
+          const myGrp = loggedInAdminRole;
+          const isMine = h.group === myGrp;
+          if (isMine && isPending) {
+            buttonsHtml += `<button class="mini-btn btn-ok" onclick="leaderApprove('${uid}')">Hyväksy</button>`;
+          }
+          if (isMine) {
+            buttonsHtml += `<button class="mini-btn btn-del" onclick="leaderKick('${uid}')">Poista</button>`;
+          } else {
+            buttonsHtml += `<button class="mini-btn btn-move" onclick="adminAssignGroup('${uid}', '${myGrp}')">Siirrä ryhmääni</button>`;
+          }
         }
 
         row.innerHTML = `
           <div>
-            <strong>${h.initials || "?"}</strong> <span style="font-size:11px; color:#90a4ae;">(${statusText})</span>
+            <strong>${h.initials || "?"}</strong> <span style="font-size:11px; color:#90a4ae;">${statusText}</span>
           </div>
-          <div>${buttonsHtml}</div>
+          <div style="display:flex; gap:4px; flex-wrap:wrap;">${buttonsHtml}</div>
         `;
         container.appendChild(row);
       });
@@ -804,9 +985,15 @@
       db.ref("hunters/" + uid).update({ group: "muut", status: "approved", guestExpires: 0 });
     }
 
-    function leaderPullIn(uid) {
-      db.ref("hunters/" + uid).update({ group: activeLeaderGroup, status: "approved" });
+    function adminAssignGroup(uid, targetGroup) {
+      db.ref("hunters/" + uid).update({ group: targetGroup, status: "approved", guestExpires: 0 });
     }
+
+    // Käynnistys
+    initGroupsConfig();
+    syncProfileFromDb();
+    startListeners();
+    startGpsTracking();
 
     if (!userProfile.initials) {
       openSetupModal();
