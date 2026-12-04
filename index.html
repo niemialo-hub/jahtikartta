@@ -2,6 +2,9 @@
 <html lang="fi">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Jahtikartta - Seipä-Erä ry</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -11,7 +14,6 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
         body, html { height: 100%; width: 100%; overflow: hidden; background: #1a1a1a; }
 
-        /* Yläpalkki */
         #top-bar {
             position: absolute; top: 0; left: 0; right: 0; height: 74px;
             background: rgba(18, 28, 18, 0.95); color: white; z-index: 1000;
@@ -40,7 +42,6 @@
         #north-arrow { color: #ff5252; }
         #wind-arrow { color: #ffeb3b; }
 
-        /* Oikean yläkulman työkalut */
         #top-right-tools {
             position: absolute; top: 82px; right: 10px; z-index: 1000;
             display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
@@ -59,10 +60,8 @@
             width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2.2;
         }
 
-        /* Kartta */
         #map { height: 100%; width: 100%; z-index: 1; }
 
-        /* Alapalkki alavetovalikoilla */
         #bottom-controls {
             position: absolute; bottom: 14px; left: 8px; right: 8px; z-index: 1000;
             display: flex; justify-content: space-between; align-items: center; gap: 6px;
@@ -90,7 +89,6 @@
         }
         .btn-center svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2.2; }
 
-        /* Karttamerkinnät */
         .marker-wrapper {
             display: flex; flex-direction: column; align-items: center;
             transform: translate(-50%, -100%);
@@ -129,7 +127,6 @@
         .dot-forager { background: #2E7D32; }
         .dot-dog { background: #E65100; }
 
-        /* Aloitusikkuna */
         #setup-modal {
             position: fixed; top: 0; left: 0; right: 0; bottom: 0;
             background: rgba(0,0,0,0.93); z-index: 2000;
@@ -257,11 +254,11 @@
         let myLocalTrackCoords = [];
         let myLocalTrackLine = null;
 
-        // MML Karttatasot (WMTS WGS84_Pseudo-Mercator)
+        // Karttatasot (MML + Maailmanlaajuinen korkeusmallin varjostus varmistuksena)
         const maastokarttaLayer = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/maastokartta/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
             maxZoom: 18, attribution: '© MML'
         });
-        const maastokarttaOverlay = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/selkokartta/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
+        const maastokarttaOverlay = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/maastokartta/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
             maxZoom: 18, opacity: 0.45, attribution: '© MML'
         });
         const varakarttaLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
@@ -270,23 +267,15 @@
         const satelliittiLayer = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/ortokuva/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
             maxZoom: 18, attribution: '© MML'
         });
-        const vaaravariLayer = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/ortokuva_vaaravari/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
+        const vaaravariLayer = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/vaaravariortokuva/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
             maxZoom: 18, attribution: '© MML'
         });
-
-        // LiDAR / Rinnevarjoste (haetaan sekä MML WMTS että taustavarakartta, jos WMTS-rajoitus iskee)
-        const lidarLayer = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/korkeusmalli_vinovalo/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
-            maxZoom: 16,
-            maxNativeZoom: 15,
-            attribution: '© MML LiDAR Rinnevarjoste',
-            errorTileUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}'
+        const lidarHillshadeBase = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 18, attribution: '© Esri / MML'
         });
-        const lidarFallbackLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}', {
-            maxZoom: 18,
-            maxNativeZoom: 16,
-            opacity: 1
+        const lidarMmlLayer = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/korkeusmalli_vinovalo/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
+            maxZoom: 18, attribution: '© MML LiDAR'
         });
-
         const kiinteistoRajatLayer = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/kiinteistojaotus/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
             maxZoom: 18, minZoom: 13
         });
@@ -397,8 +386,8 @@
             map.removeLayer(varakarttaLayer);
             map.removeLayer(satelliittiLayer);
             map.removeLayer(vaaravariLayer);
-            map.removeLayer(lidarLayer);
-            map.removeLayer(lidarFallbackLayer);
+            map.removeLayer(lidarHillshadeBase);
+            map.removeLayer(lidarMmlLayer);
         }
 
         function handleLayerSelect(val) {
@@ -427,11 +416,11 @@
                 map.addLayer(varakarttaLayer);
                 map.addLayer(maastokarttaLayer);
             } else if (val === 'lidar') {
-                map.addLayer(lidarFallbackLayer);
-                map.addLayer(lidarLayer);
+                map.addLayer(lidarHillshadeBase);
+                map.addLayer(lidarMmlLayer);
             } else if (val === 'lidar_mix') {
-                map.addLayer(lidarFallbackLayer);
-                map.addLayer(lidarLayer);
+                map.addLayer(lidarHillshadeBase);
+                map.addLayer(lidarMmlLayer);
                 map.addLayer(maastokarttaOverlay);
             } else if (val === 'satelliitti') {
                 map.addLayer(satelliittiLayer);
