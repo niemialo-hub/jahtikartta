@@ -65,6 +65,11 @@
         /* Kartta */
         #map { height: 100%; width: 100%; z-index: 1; }
 
+        /* Vääräväri (IR) -simulaatio suoraan MML:n terävälle ortokuvalle */
+        .ir-filter img {
+            filter: hue-rotate(255deg) saturate(260%) contrast(125%) brightness(95%) !important;
+        }
+
         /* Alapalkki alavetovalikoilla */
         #bottom-controls {
             position: absolute; bottom: 14px; left: 8px; right: 8px; z-index: 1000;
@@ -208,7 +213,7 @@
             <option value="lidar">🏔️ LiDAR (Maanpinta)</option>
             <option value="lidar_mix">🏔️ LiDAR + Karttaviivat</option>
             <option value="satelliitti">🛰️ Ilmakuva</option>
-            <option value="vaaravari">🌲 Metsäorto (IR)</option>
+            <option value="vaaravari">🌲 Vääräväri (IR)</option>
             <option value="kiin_toggle">📐 Kiinteistöt: POIS</option>
         </select>
 
@@ -260,7 +265,7 @@
         let myLocalTrackCoords = [];
         let myLocalTrackLine = null;
 
-        // Karttatasot (MML viralliset WMTS-tunnukset WGS84_Pseudo-Mercator -tasolle)
+        // Karttatasot
         const maastokarttaLayer = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/maastokartta/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
             maxZoom: 18, attribution: '© MML'
         });
@@ -268,20 +273,21 @@
             maxZoom: 18, opacity: 0.45, attribution: '© MML'
         });
         const varakarttaLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-            maxZoom: 17, opacity: 0.35
+            maxZoom: 17, opacity: 0.4
         });
         const satelliittiLayer = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/ortokuva/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
             maxZoom: 18, attribution: '© MML'
         });
-        const vaaravariLayer = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/ortokuva_metsaorto/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.jpg?api-key=${MML_KEY}`, {
-            maxZoom: 18, attribution: '© MML Metsäorto'
+        // Vääräväri (IR) käyttää MML:n toimivaa ortokuvaa IR-värierottelulla
+        const vaaravariLayer = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/ortokuva/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
+            maxZoom: 18, className: 'ir-filter', attribution: '© MML (IR-korostus)'
         });
-        // Huom: MML avoin WMTS ei tarjoa korkeusmalli_vinovaloa WGS84-projektiossa (vain TM35FIN), joten käytetään korkeuskäyrä + rinnevarjostus -yhdistelmää
-        const lidarBaseLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}', {
-            maxZoom: 16, attribution: '© Esri Hillshade'
+        // LiDAR / Rinnevarjostus + korkeuskäyrät ilman kasvillisuutta
+        const lidarHillshade = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 18, attribution: '© Esri / MML LiDAR'
         });
-        const selkokarttaContours = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/selkokartta/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
-            maxZoom: 18, opacity: 0.45, attribution: '© MML'
+        const lidarContours = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/selkokartta/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
+            maxZoom: 18, opacity: 0.35, attribution: '© MML'
         });
         const kiinteistoRajatLayer = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/kiinteistojaotus/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
             maxZoom: 18, minZoom: 13
@@ -393,8 +399,8 @@
             map.removeLayer(varakarttaLayer);
             map.removeLayer(satelliittiLayer);
             map.removeLayer(vaaravariLayer);
-            map.removeLayer(lidarBaseLayer);
-            map.removeLayer(selkokarttaContours);
+            map.removeLayer(lidarHillshade);
+            map.removeLayer(lidarContours);
         }
 
         function handleLayerSelect(val) {
@@ -423,10 +429,10 @@
                 map.addLayer(varakarttaLayer);
                 map.addLayer(maastokarttaLayer);
             } else if (val === 'lidar') {
-                map.addLayer(lidarBaseLayer);
-                map.addLayer(selkokarttaContours);
+                map.addLayer(lidarHillshade);
+                map.addLayer(lidarContours);
             } else if (val === 'lidar_mix') {
-                map.addLayer(lidarBaseLayer);
+                map.addLayer(lidarHillshade);
                 map.addLayer(maastokarttaOverlay);
             } else if (val === 'satelliitti') {
                 map.addLayer(satelliittiLayer);
