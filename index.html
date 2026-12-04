@@ -75,7 +75,7 @@
             border: 2px solid #4CAF50;
             height: 46px;
             border-radius: 12px;
-            padding: 0 8px;
+            padding: 0 6px;
             font-weight: bold;
             font-size: 13px;
             box-shadow: 0 4px 10px rgba(0,0,0,0.5);
@@ -202,9 +202,11 @@
 
         <select id="layer-select" class="ctrl-select" onchange="handleLayerSelect(this.value)">
             <option value="maasto">🗺️ Maastokartta</option>
+            <option value="lidar">🏔️ LiDAR (Maanpinta)</option>
+            <option value="lidar_mix">🏔️ LiDAR + Karttaviivat</option>
             <option value="satelliitti">🛰️ Ilmakuva</option>
-            <option value="kiin_on">📐 Kiinteistöt: PÄÄLLÄ</option>
-            <option value="kiin_off">📐 Kiinteistöt: POIS</option>
+            <option value="vaaravari">🌲 Vääräväri (IR)</option>
+            <option value="kiin_toggle">📐 Kiinteistöt: POIS</option>
         </select>
 
         <button class="btn-center" onclick="centerOnMe()" title="Keskitä minuun">
@@ -228,6 +230,7 @@
 
     <script>
         const FIREBASE_URL = "https://jahtikartta-seip-default-rtdb.europe-west1.firebasedatabase.app";
+        const MML_KEY = "7cd2ddae-9f2e-481c-99d0-404e7bc7a0b2";
 
         let userId = localStorage.getItem('jahti_uid');
         if (!userId) {
@@ -243,6 +246,7 @@
         let firstFix = true;
         let wakeLock = null;
         let kiinteistotOn = false;
+        let currentBaseMode = 'maasto';
 
         let lastRecordedLat = null;
         let lastRecordedLng = null;
@@ -253,20 +257,29 @@
         let myLocalTrackCoords = [];
         let myLocalTrackLine = null;
 
-        // Karttatasot (MML / Taustakartta)
-        const maastokarttaLayer = L.tileLayer('https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/maastokartta/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=7cd2ddae-9f2e-481c-99d0-404e7bc7a0b2', {
+        // Karttatasot (MML)
+        const maastokarttaLayer = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/maastokartta/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
             maxZoom: 18, attribution: '© MML'
         });
-        const varakarttaLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        const maastokarttaOverlay = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/maastokartta/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
+            maxZoom: 18, opacity: 0.45, attribution: '© MML'
+        });
+        const varakarttaLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
             maxZoom: 17, opacity: 0.4
         });
-        const satelliittiLayer = L.tileLayer('https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/ortokuva/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=7cd2ddae-9f2e-481c-99d0-404e7bc7a0b2', {
+        const satelliittiLayer = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/ortokuva/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
             maxZoom: 18, attribution: '© MML'
         });
-        const kiinteistoRajatLayer = L.tileLayer('https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/kiinteistojaotus/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=7cd2ddae-9f2e-481c-99d0-404e7bc7a0b2', {
+        const vaaravariLayer = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/ortokuva_vaaravari/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
+            maxZoom: 18, attribution: '© MML'
+        });
+        const lidarLayer = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/rinnevarjostus/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
+            maxZoom: 18, attribution: '© MML LiDAR'
+        });
+        const kiinteistoRajatLayer = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/kiinteistojaotus/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
             maxZoom: 18, minZoom: 13
         });
-        const kiinteistoTunnuksetLayer = L.tileLayer('https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/kiinteistotunnukset/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=7cd2ddae-9f2e-481c-99d0-404e7bc7a0b2', {
+        const kiinteistoTunnuksetLayer = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/kiinteistotunnukset/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
             maxZoom: 18, minZoom: 14
         });
 
@@ -341,7 +354,6 @@
             }
         });
 
-        // Alapalkin alavetovalikot
         document.getElementById('tracks-select').value = trackMode;
         document.getElementById('quick-role-select').value = userRole;
 
@@ -356,7 +368,6 @@
             if (myLocalTrackLine) {
                 myLocalTrackLine.setStyle({ color: getRoleColor(userRole) });
             }
-            updateMyLocalMarker();
         }
 
         function setTrackMode(mode) {
@@ -369,23 +380,49 @@
             fetchAllTracks();
         }
 
+        function clearBaseLayers() {
+            map.removeLayer(maastokarttaLayer);
+            map.removeLayer(maastokarttaOverlay);
+            map.removeLayer(varakarttaLayer);
+            map.removeLayer(satelliittiLayer);
+            map.removeLayer(vaaravariLayer);
+            map.removeLayer(lidarLayer);
+        }
+
         function handleLayerSelect(val) {
+            const sel = document.getElementById('layer-select');
+            if (val === 'kiin_toggle') {
+                const kiinOpt = sel.querySelector('option[value="kiin_toggle"]');
+                if (kiinteistotOn) {
+                    map.removeLayer(kiinteistoRajatLayer);
+                    map.removeLayer(kiinteistoTunnuksetLayer);
+                    kiinteistotOn = false;
+                    kiinOpt.textContent = "📐 Kiinteistöt: POIS";
+                } else {
+                    map.addLayer(kiinteistoRajatLayer);
+                    map.addLayer(kiinteistoTunnuksetLayer);
+                    kiinteistotOn = true;
+                    kiinOpt.textContent = "📐 Kiinteistöt: PÄÄLLÄ";
+                }
+                sel.value = currentBaseMode;
+                return;
+            }
+
+            currentBaseMode = val;
+            clearBaseLayers();
+
             if (val === 'maasto') {
-                map.removeLayer(satelliittiLayer);
                 map.addLayer(varakarttaLayer);
                 map.addLayer(maastokarttaLayer);
+            } else if (val === 'lidar') {
+                map.addLayer(lidarLayer);
+            } else if (val === 'lidar_mix') {
+                map.addLayer(lidarLayer);
+                map.addLayer(maastokarttaOverlay);
             } else if (val === 'satelliitti') {
-                map.removeLayer(maastokarttaLayer);
-                map.removeLayer(varakarttaLayer);
                 map.addLayer(satelliittiLayer);
-            } else if (val === 'kiin_on') {
-                map.addLayer(kiinteistoRajatLayer);
-                map.addLayer(kiinteistoTunnuksetLayer);
-                kiinteistotOn = true;
-            } else if (val === 'kiin_off') {
-                map.removeLayer(kiinteistoRajatLayer);
-                map.removeLayer(kiinteistoTunnuksetLayer);
-                kiinteistotOn = false;
+            } else if (val === 'vaaravari') {
+                map.addLayer(vaaravariLayer);
             }
         }
 
@@ -481,9 +518,9 @@
         }
 
         function getRoleSvg(role) {
-            if (role === 'dog') return '<svg viewBox="0 0 24 24"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></svg>';
-            if (role === 'stand') return '<svg viewBox="0 0 24 24"><path d="M4 21V9l8-6 8 6v12M9 21v-6h6v6"/></svg>';
-            return '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="m9 20 3-6 3 6M6 8l6 2 6-2M12 10v4"/></svg>';
+            if (role === 'dog') return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>';
+            if (role === 'stand') return '<svg viewBox="0 0 24 24"><path d="M12 2L2 22h20L12 2z"/></svg>';
+            return '<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>';
         }
 
         function updateMyLocalMarker() {
@@ -534,12 +571,11 @@
                     const now = Date.now();
                     const moved = lastRecordedLat === null ? 999 : distanceMeters(lastRecordedLat, lastRecordedLng, myLat, myLng);
 
-                    if (moved >= 5 || (now - lastRecordedTime) >= 6000) {
+                    if (moved >= 5 || (now - lastRecordedTime) >= 8000) {
                         lastRecordedLat = myLat;
                         lastRecordedLng = myLng;
                         lastRecordedTime = now;
 
-                        // Piirretään oma jälki kartalle heti ilman viivettä
                         myLocalTrackCoords.push([myLat, myLng]);
                         if (!myLocalTrackLine) {
                             myLocalTrackLine = L.polyline(myLocalTrackCoords, {
@@ -587,7 +623,7 @@
             setInterval(fetchAllHunters, 4000);
             fetchAllHunters();
 
-            setInterval(fetchAllTracks, 4000);
+            setInterval(fetchAllTracks, 5000);
             fetchAllTracks();
         }
 
@@ -683,7 +719,6 @@
 
                         if (trackMode === 'today' && !isToday) continue;
 
-                        // Synkronoidaan oma tämän päivän jälki palvelimelta, jos sivu on päivitetty
                         if (uid === userId && isToday && myLocalTrackCoords.length === 0) {
                             myLocalTrackCoords = pointsArr.map(p => [p.lat, p.lng]);
                             if (!myLocalTrackLine) {
@@ -711,7 +746,6 @@
                             lineWeight = isToday ? 5 : 3;
                             dashArray = isToday ? null : '6, 6';
                         } else if (isStand) {
-                            lineColor = '#D32F2F';
                             dashArray = '4, 6';
                         }
 
