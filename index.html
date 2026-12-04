@@ -619,7 +619,7 @@
                     const acc = Math.round(pos.coords.accuracy);
                     document.getElementById('gps-accuracy').innerText = `GPS: ±${acc} m`;
 
-                    if (acc > 50 && !firstFix) return;
+                    if (acc > 100 && !firstFix) return;
 
                     myLat = pos.coords.latitude;
                     myLng = pos.coords.longitude;
@@ -644,7 +644,7 @@
                         });
 
                         const moved = lastRecordedLat === null ? 999 : distanceMeters(lastRecordedLat, lastRecordedLng, myLat, myLng);
-                        if (moved >= 15 || (now - lastRecordedTime) >= 30000) {
+                        if (moved >= 5 || (now - lastRecordedTime) >= 6000) {
                             lastRecordedLat = myLat;
                             lastRecordedLng = myLng;
                             lastRecordedTime = now;
@@ -670,7 +670,7 @@
             setInterval(fetchAllHunters, 5000);
             fetchAllHunters();
 
-            setInterval(fetchAllTracks, 12000);
+            setInterval(fetchAllTracks, 4000);
             fetchAllTracks();
         }
 
