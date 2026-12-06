@@ -16,69 +16,72 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.0/proj4.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body, html { width: 100%; height: 100%; overflow: hidden; background: #121c12; }
+        body, html { width: 100%; height: 100%; overflow: hidden; background: #121c12; color: white; }
         #map { width: 100%; height: 100%; z-index: 1; }
         
         #top-bar {
-            position: fixed; top: 10px; left: 10px; right: 60px; z-index: 1000;
-            display: flex; justify-content: space-between; align-items: center;
+            position: absolute; top: 10px; left: 10px; right: 56px; z-index: 1000;
+            display: flex; justify-content: space-between; align-items: flex-start;
             pointer-events: none; gap: 8px;
         }
         .info-box {
-            background: rgba(18, 28, 18, 0.88); color: #fff; padding: 8px 12px;
-            border-radius: 12px; border: 1px solid #4CAF50; pointer-events: auto;
-            backdrop-filter: blur(4px); font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+            background: rgba(18, 28, 18, 0.88); backdrop-filter: blur(6px);
+            border: 1px solid #4CAF50; border-radius: 10px; padding: 6px 10px;
+            pointer-events: auto; box-shadow: 0 2px 8px rgba(0,0,0,0.5);
         }
         #clock { font-size: 16px; font-weight: bold; color: #ffeb3b; }
-        #weather-text { color: #a5d6a7; font-weight: 500; }
-        #gps-accuracy { font-size: 11px; color: #ccc; }
+        #weather-text { font-size: 12.5px; color: #e0e0e0; margin-top: 2px; }
+        #gps-accuracy { font-size: 11px; color: #a5d6a7; margin-top: 2px; }
 
         .indicators-group { display: flex; gap: 6px; pointer-events: auto; }
         .indicator-card {
-            background: rgba(18, 28, 18, 0.88); color: #fff; padding: 6px 10px;
-            border-radius: 12px; border: 1px solid #4CAF50; display: flex;
-            align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+            background: rgba(18, 28, 18, 0.88); backdrop-filter: blur(6px);
+            border: 1px solid #4CAF50; border-radius: 10px; padding: 5px 8px;
+            display: flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.5);
         }
-        .indicator-label { font-size: 10px; color: #a5d6a7; text-transform: uppercase; }
-        .indicator-value { font-size: 13px; font-weight: bold; }
-        #north-arrow, #wind-arrow { font-size: 18px; transition: transform 0.2s ease; display: inline-block; }
+        .indicator-label { font-size: 10px; color: #a5d6a7; }
+        .indicator-value { font-size: 12px; font-weight: bold; }
+        #north-arrow, #wind-arrow { font-size: 16px; transition: transform 0.2s ease; }
 
         #top-right-tools {
-            position: fixed; top: 10px; right: 10px; z-index: 1000;
+            position: absolute; top: 10px; right: 10px; z-index: 1000;
             display: flex; flex-direction: column; gap: 8px;
         }
         .tool-btn {
-            width: 42px; height: 42px; border-radius: 12px;
+            width: 38px; height: 38px; border-radius: 10px;
             background: rgba(18, 28, 18, 0.88); border: 1px solid #4CAF50;
             color: white; display: flex; align-items: center; justify-content: center;
             cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.5);
         }
-        .tool-btn.active { background: #2e7d32; border-color: #ffeb3b; }
         .tool-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+        .tool-btn.active { background: #2e7d32; border-color: #ffeb3b; color: #ffeb3b; }
 
         #bottom-controls {
-            position: fixed; bottom: 16px; left: 10px; right: 10px; z-index: 1000;
-            display: flex; gap: 6px; align-items: center; justify-content: space-between;
+            position: absolute; bottom: 14px; left: 10px; right: 10px; z-index: 1000;
+            display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+            justify-content: space-between;
         }
         .ctrl-select {
-            flex: 1; min-width: 0; padding: 11px 6px; border-radius: 12px;
-            background: rgba(18, 28, 18, 0.92); color: white; border: 1px solid #4CAF50;
-            font-size: 13px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,0.6);
-            appearance: none; text-align: center; cursor: pointer;
+            flex: 1 1 auto; min-width: 105px; padding: 10px 8px; font-size: 13px;
+            font-weight: 600; border-radius: 10px; border: 1px solid #4CAF50;
+            background: rgba(18, 28, 18, 0.92); color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.6); cursor: pointer;
         }
         .btn-center {
-            width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px;
+            width: 42px; height: 42px; border-radius: 10px;
             background: #2e7d32; border: 2px solid #ffeb3b; color: white;
             display: flex; align-items: center; justify-content: center;
-            cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+            cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.6); flex-shrink: 0;
         }
         .btn-center svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.2; }
 
         #setup-modal {
-            position: fixed; inset: 0; z-index: 2000; background: rgba(10, 18, 10, 0.96);
-            display: none; flex-direction: column; align-items: center; justify-content: center;
-            padding: 20px; text-align: center; color: white; overflow-y: auto;
+            position: fixed; inset: 0; z-index: 2000;
+            background: rgba(10, 18, 10, 0.96); backdrop-filter: blur(8px);
+            display: none; flex-direction: column; align-items: center;
+            justify-content: flex-start; padding: 20px 16px; overflow-y: auto; text-align: center;
         }
+        #setup-modal h2 { color: #ffeb3b; font-size: 20px; margin-bottom: 4px; }
         .version-badge {
             font-size: 11px; color: #a5d6a7; font-weight: bold;
             margin-bottom: 10px; letter-spacing: 0.5px;
@@ -152,7 +155,7 @@
             <option value="bird">🟤 Lintu</option>
             <option value="forager">🟢 Marja/Sieni</option>
             <option value="dog">🟠 Koira</option>
-            <option value="info">ℹ️ Rooli / Tiedot</option>
+            <option value="info">ℹ️ Rooli / Nimi / Tiedot</option>
         </select>
 
         <select id="tracks-select" class="ctrl-select" onchange="setTrackMode(this.value)">
@@ -175,8 +178,11 @@
 
     <div id="setup-modal">
         <h2>Jahtikartta - Seipä-Erä ry</h2>
-        <div class="version-badge">Versio 04.12_LiDAR</div>
-        <input type="text" id="username-input" placeholder="Kirjoita nimesi tai koiran nimi..." maxlength="24">
+        <div class="version-badge">Versio LiDAR + Syvyyskäyrät</div>
+
+        <input type="text" id="username-input" placeholder="Kirjoita nimesi tai koiran nimi..." />
+        <input type="text" id="group-input" placeholder="Jahtiryhmä (esim. Ryhmä 1 / Kaikki)..." />
+
         <select id="role-select">
             <option value="hunter">🔵 Kulkeva metsästäjä (Sininen)</option>
             <option value="stand">🔴 Passimetsästäjä tornissa (Punainen)</option>
@@ -184,16 +190,18 @@
             <option value="forager">🟢 Sienestäjä / marjastaja (Vihreä)</option>
             <option value="dog">🟠 Koirapuhelin (Oranssi)</option>
         </select>
+
         <button class="save-btn" onclick="saveUser()">TALLENNA JA ALOITA</button>
 
         <div class="designer-box">
             <h4>Tietoja ohjelmasta & käyttöohje</h4>
             <ul>
                 <li><strong>Reaaliaikainen seuranta:</strong> Näyttää seurueen metsästäjät, passit ja koirat kartalla sekä piirtää kuljetun jäljen viiveettä.</li>
-                <li><strong>Karttatasot:</strong> Valitse alavalikosta Maastokartta, Karttaviivat (MML LiDAR-rinnevarjostus) tai Ilmakuva sekä järvien syvyyskäyrät ja kiinteistörajat.</li>
+                <li><strong>Ryhmäjako:</strong> Voit suodattaa näkyviin oman jahtiryhmäsi tai kaikki seurueen jäsenet.</li>
+                <li><strong>LiDAR & Syvyyskäyrät:</strong> Maastokartta näyttää järvien syvyyskäyrät ja -lukemat. Karttaviivat-tila yhdistää MML:n tarkan LiDAR-rinnevarjostuksen vaarojen muotojen hahmottamiseen.</li>
             </ul>
             <p>🔒 <strong>Paikkatietosääntö:</strong> Tarkkaa paikkatietoa käytetään <strong>vain ohjelmaa käytettäessä</strong>. GPS-seuranta katkeaa automaattisesti heti, kun suljet sovelluksen tai siirrät sen taustalle.</p>
-            <p><em>Ohjelman suunnittelija: Kaj Niemitalo</em></p>
+            <p>Ohjelman suunnittelija: Kaj Niemitalo</p>
         </div>
     </div>
 
@@ -203,9 +211,8 @@
 
         let userName = localStorage.getItem('jahti_name') || '';
         let userRole = localStorage.getItem('jahti_role') || 'hunter';
+        let userGroup = localStorage.getItem('jahti_group') || '';
         let trackMode = localStorage.getItem('jahti_track_mode') || 'today';
-        const userId = localStorage.getItem('jahti_uid') || ('user_' + Math.random().toString(36).substring(2, 10));
-        localStorage.setItem('jahti_uid', userId);
 
         let myLat = 67.415;
         let myLng = 26.590;
@@ -223,9 +230,9 @@
         const trackLines = {};
         let myLocalTrackCoords = [];
         let myLocalTrackLine = null;
-        let mySelfMarker = null;
+        let myLocalMarker = null;
 
-        // MML Karttatasot (WMTS WGS84_Pseudo-Mercator)
+        // Karttatasot (MML avoin WMTS + LiDAR rinnevarjostus + järvien syvyyskäyrät)
         const maastokarttaLayer = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/maastokartta/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
             maxZoom: 18, attribution: '© MML'
         });
@@ -238,11 +245,9 @@
         const satelliittiLayer = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/ortokuva/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
             maxZoom: 18, attribution: '© MML'
         });
-        // MML LiDAR-pohjainen rinnevarjostus
         const hillshadeLayer = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/rinnevarjostus/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
             maxZoom: 18, attribution: '© MML LiDAR'
         });
-        // MML Järvien syvyyskäyrät ja syvyyspisteet
         const syvyyskayratLayer = L.tileLayer(`https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/syvyyskayrat/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${MML_KEY}`, {
             maxZoom: 18, zIndex: 450, attribution: '© MML'
         });
@@ -294,7 +299,7 @@
         function getRoleColor(role) {
             const colors = {
                 hunter: '#2196F3',
-                stand: '#f44336',
+                stand: '#F44336',
                 bird: '#795548',
                 forager: '#4CAF50',
                 dog: '#FF9800'
@@ -305,22 +310,22 @@
         function createMarkerIcon(role, label) {
             const color = getRoleColor(role);
             return L.divIcon({
-                className: 'custom-jahti-marker',
+                className: 'custom-pin',
                 html: `<div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%);">
-                    <div style="width:18px;height:18px;border-radius:50%;background:${color};border:3px solid #fff;box-shadow:0 0 6px rgba(0,0,0,0.8);"></div>
-                    <div style="margin-top:2px;background:rgba(18,28,18,0.88);color:#fff;padding:1px 6px;border-radius:6px;font-size:11px;font-weight:bold;white-space:nowrap;border:1px solid ${color};">${label}</div>
+                    <div style="background:${color};width:18px;height:18px;border-radius:50%;border:2.5px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.8);"></div>
+                    <div style="background:rgba(18,28,18,0.88);color:white;padding:1px 6px;border-radius:6px;font-size:11px;font-weight:bold;white-space:nowrap;margin-top:2px;border:1px solid ${color};">${label}</div>
                 </div>`,
                 iconSize: [0, 0]
             });
         }
 
         function updateMyLocalMarker() {
-            if (!userName) return;
-            if (!mySelfMarker) {
-                mySelfMarker = L.marker([myLat, myLng], { icon: createMarkerIcon(userRole, userName) }).addTo(map);
+            const label = userGroup ? `${userName} (${userGroup})` : userName;
+            if (!myLocalMarker) {
+                myLocalMarker = L.marker([myLat, myLng], { icon: createMarkerIcon(userRole, label) }).addTo(map);
             } else {
-                mySelfMarker.setLatLng([myLat, myLng]);
-                mySelfMarker.setIcon(createMarkerIcon(userRole, userName));
+                myLocalMarker.setLatLng([myLat, myLng]);
+                myLocalMarker.setIcon(createMarkerIcon(userRole, label));
             }
         }
 
@@ -439,21 +444,14 @@
             }
         }
 
-        if (window.DeviceOrientationEvent) {
-            window.addEventListener('deviceorientation', (event) => {
-                let heading = event.webkitCompassHeading || (event.alpha !== null ? 360 - event.alpha : null);
-                if (heading !== null) {
-                    document.getElementById('north-arrow').style.transform = `rotate(${-heading}deg)`;
-                }
-            }, true);
-        }
-
         function saveUser() {
             const inputName = document.getElementById('username-input').value.trim();
             if (!inputName) { alert("Kirjoita nimi ensin!"); return; }
             userName = inputName;
+            userGroup = document.getElementById('group-input').value.trim();
             userRole = document.getElementById('role-select').value;
             localStorage.setItem('jahti_name', userName);
+            localStorage.setItem('jahti_group', userGroup);
             localStorage.setItem('jahti_role', userRole);
             document.getElementById('quick-role-select').value = userRole;
             document.getElementById('setup-modal').style.display = 'none';
@@ -468,6 +466,7 @@
 
         function openSetupModal() {
             document.getElementById('username-input').value = userName || '';
+            document.getElementById('group-input').value = userGroup || '';
             document.getElementById('role-select').value = userRole || 'hunter';
             document.getElementById('setup-modal').style.display = 'flex';
         }
@@ -487,88 +486,99 @@
                 const data = await res.json();
                 const cw = data.current_weather;
                 document.getElementById('weather-text').innerText = `${Math.round(cw.temperature)} °C`;
-                document.getElementById('wind-speed').innerText = `${cw.windspeed.toFixed(1)} m/s`;
+                document.getElementById('wind-speed').innerText = `${cw.windspeed} m/s`;
                 document.getElementById('wind-arrow').style.transform = `rotate(${cw.winddirection}deg)`;
             } catch (e) {}
         }
 
-        async function pushLocationToFirebase(lat, lng, acc) {
-            if (!userName) return;
-            const now = Date.now();
-            try {
-                await fetch(`${FIREBASE_URL}/users/${userId}.json`, {
-                    method: 'PUT',
-                    body: JSON.stringify({
-                        name: userName,
-                        role: userRole,
-                        lat: lat,
-                        lng: lng,
-                        acc: Math.round(acc),
-                        updatedAt: now
-                    })
-                });
-                if (now - lastRecordedTime > 15000) {
-                    lastRecordedTime = now;
-                    const todayKey = new Date().toISOString().slice(0, 10);
-                    await fetch(`${FIREBASE_URL}/tracks/${todayKey}/${userId}.json`, {
-                        method: 'POST',
-                        body: JSON.stringify({ lat: lat, lng: lng, role: userRole, ts: now })
-                    });
-                }
-            } catch (e) {}
+        function getUserId() {
+            let id = localStorage.getItem('jahti_uid');
+            if (!id) {
+                id = 'u_' + Math.random().toString(36).substring(2, 11);
+                localStorage.setItem('jahti_uid', id);
+            }
+            return id;
         }
 
-        async function fetchOtherUsers() {
+        async function sendLocation(lat, lng) {
+            if (!userName) return;
+            const uid = getUserId();
+            const now = Date.now();
+            const payload = {
+                name: userName,
+                group: userGroup,
+                role: userRole,
+                lat: lat,
+                lng: lng,
+                updated: now
+            };
+            fetch(`${FIREBASE_URL}/users/${uid}.json`, {
+                method: 'PUT',
+                body: JSON.stringify(payload)
+            }).catch(() => {});
+
+            if (now - lastRecordedTime > 15000) {
+                lastRecordedTime = now;
+                const todayKey = new Date().toISOString().slice(0, 10);
+                fetch(`${FIREBASE_URL}/tracks/${todayKey}/${uid}.json`, {
+                    method: 'POST',
+                    body: JSON.stringify({ lat, lng, t: now, role: userRole, group: userGroup })
+                }).catch(() => {});
+            }
+        }
+
+        async function fetchOthers() {
             try {
                 const res = await fetch(`${FIREBASE_URL}/users.json`);
-                const users = await res.json();
-                if (!users) return;
+                const data = await res.json();
+                if (!data) return;
+                const myId = getUserId();
                 const now = Date.now();
-                Object.keys(users).forEach(uid => {
-                    if (uid === userId) return;
-                    const u = users[uid];
-                    if (!u || !u.lat || !u.lng || (now - (u.updatedAt || 0) > 3600000)) {
-                        if (markers[uid]) {
-                            map.removeLayer(markers[uid]);
-                            delete markers[uid];
-                        }
+                Object.keys(data).forEach(uid => {
+                    if (uid === myId) return;
+                    const u = data[uid];
+                    if (!u || !u.lat || !u.lng) return;
+                    if (now - (u.updated || 0) > 3600000) {
+                        if (markers[uid]) { map.removeLayer(markers[uid]); delete markers[uid]; }
                         return;
                     }
+                    if (userGroup && u.group && u.group.toLowerCase() !== userGroup.toLowerCase()) {
+                        if (markers[uid]) { map.removeLayer(markers[uid]); delete markers[uid]; }
+                        return;
+                    }
+                    const label = u.group ? `${u.name} (${u.group})` : u.name;
                     if (!markers[uid]) {
-                        markers[uid] = L.marker([u.lat, u.lng], { icon: createMarkerIcon(u.role, u.name) }).addTo(map);
+                        markers[uid] = L.marker([u.lat, u.lng], { icon: createMarkerIcon(u.role, label) }).addTo(map);
                     } else {
                         markers[uid].setLatLng([u.lat, u.lng]);
-                        markers[uid].setIcon(createMarkerIcon(u.role, u.name));
+                        markers[uid].setIcon(createMarkerIcon(u.role, label));
                     }
                 });
             } catch (e) {}
         }
 
         async function fetchAllTracks() {
-            Object.keys(trackLines).forEach(k => { map.removeLayer(trackLines[k]); delete trackLines[k]; });
+            Object.values(trackLines).forEach(l => map.removeLayer(l));
+            for (const k in trackLines) delete trackLines[k];
             if (trackMode === 'none') return;
             try {
-                const res = await fetch(`${FIREBASE_URL}/tracks.json`);
-                const allDays = await res.json();
-                if (!allDays) return;
                 const todayKey = new Date().toISOString().slice(0, 10);
-                const cutoff = Date.now() - 30 * 24 * 3600 * 1000;
-
-                Object.keys(allDays).forEach(dayKey => {
-                    if (trackMode === 'today' && dayKey !== todayKey) return;
-                    if (trackMode === 'old' && new Date(dayKey).getTime() < cutoff) return;
-                    const dayUsers = allDays[dayKey];
-                    Object.keys(dayUsers).forEach(uid => {
-                        if (uid === userId && dayKey === todayKey) return;
-                        const ptsObj = dayUsers[uid];
-                        const pts = Object.values(ptsObj).sort((a, b) => a.ts - b.ts);
-                        if (pts.length < 2) return;
-                        const coords = pts.map(p => [p.lat, p.lng]);
-                        const color = getRoleColor(pts[pts.length - 1].role);
-                        trackLines[dayKey + '_' + uid] = L.polyline(coords, {
-                            color: color, weight: 3, opacity: dayKey === todayKey ? 0.85 : 0.45
-                        }).addTo(map);
-                    });
+                const res = await fetch(`${FIREBASE_URL}/tracks/${todayKey}.json`);
+                const data = await res.json();
+                if (!data) return;
+                const myId = getUserId();
+                Object.keys(data).forEach(uid => {
+                    if (uid === myId) return;
+                    const pts = Object.values(data[uid] || {});
+                    if (pts.length < 2) return;
+                    const first = pts[0];
+                    if (userGroup && first.group && first.group.toLowerCase() !== userGroup.toLowerCase()) return;
+                    const latlngs = pts.map(p => [p.lat, p.lng]);
+                    trackLines[uid] = L.polyline(latlngs, {
+                        color: getRoleColor(first.role),
+                        weight: 3,
+                        opacity: 0.75
+                    }).addTo(map);
                 });
             } catch (e) {}
         }
@@ -583,29 +593,36 @@
                 navigator.geolocation.watchPosition((pos) => {
                     myLat = pos.coords.latitude;
                     myLng = pos.coords.longitude;
-                    const acc = pos.coords.accuracy;
-                    document.getElementById('gps-accuracy').innerText = `GPS: ±${Math.round(acc)} m`;
-
+                    const acc = Math.round(pos.coords.accuracy);
+                    document.getElementById('gps-accuracy').innerText = `GPS: ±${acc} m`;
+                    updateMyLocalMarker();
+                    myLocalTrackCoords.push([myLat, myLng]);
+                    if (myLocalTrackLine) myLocalTrackLine.setLatLngs(myLocalTrackCoords);
                     if (firstFix) {
                         firstFix = false;
                         map.setView([myLat, myLng], 14);
                         fetchWeather(myLat, myLng);
                     }
-
-                    updateMyLocalMarker();
-                    myLocalTrackCoords.push([myLat, myLng]);
-                    if (myLocalTrackLine) myLocalTrackLine.setLatLngs(myLocalTrackCoords);
-                    pushLocationToFirebase(myLat, myLng, acc);
-                }, (err) => {
+                    sendLocation(myLat, myLng);
+                }, () => {
                     document.getElementById('gps-accuracy').innerText = "GPS: Ei signaalia";
                 }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
             }
 
             fetchWeather(myLat, myLng);
-            fetchOtherUsers();
+            fetchOthers();
             fetchAllTracks();
-            setInterval(fetchOtherUsers, 8000);
+            setInterval(fetchOthers, 8000);
             setInterval(fetchAllTracks, 30000);
+        }
+
+        if (window.DeviceOrientationEvent) {
+            window.addEventListener('deviceorientation', (event) => {
+                let heading = event.webkitCompassHeading || (event.alpha !== null ? 360 - event.alpha : null);
+                if (heading !== null) {
+                    document.getElementById('north-arrow').style.transform = `rotate(${-heading}deg)`;
+                }
+            }, true);
         }
 
         if (!userName) {
